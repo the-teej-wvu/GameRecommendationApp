@@ -40,7 +40,7 @@ IF OBJECT_ID('Users')          IS NOT NULL DROP TABLE Users;
 GO
 
 CREATE TABLE [Users] (
-    UserID      INT           NOT NULL PRIMARY KEY,
+    UserID      INT           IDENTITY(1,1) NOT NULL PRIMARY KEY,
     Username    VARCHAR(50)   NOT NULL,
     Email       VARCHAR(100)  NOT NULL,
     PW          VARCHAR(255)  NOT NULL,
@@ -115,6 +115,7 @@ CREATE TABLE UserGame (
     LastPlayed   DATE,
     Rating       INT,
     CONSTRAINT PK_UserGame PRIMARY KEY (UserID, GameID),
+    CONSTRAINT CK_UserGame_Rating CHECK (Rating BETWEEN 1 AND 10),
     CONSTRAINT FK_UserGame_User
         FOREIGN KEY (UserID) REFERENCES Users(UserID),
     CONSTRAINT FK_UserGame_Game
@@ -123,11 +124,11 @@ CREATE TABLE UserGame (
 GO  
 
 CREATE TABLE Recommendation (
-    RecommendationID      INT          NOT NULL PRIMARY KEY,
+    RecommendationID      INT          IDENTITY(1,1) NOT NULL PRIMARY KEY,
     UserID                INT          NOT NULL,
     GameID                INT          NOT NULL,
     Score                 INT,
-    CommunityScore        INT,
+    CommunityScore        DECIMAL(5,2),
     Reason                VARCHAR(255),
     GeneratedAt           DATETIME2    NOT NULL DEFAULT SYSDATETIME(),
     AcceptRecommendation  BIT          NOT NULL DEFAULT 0,

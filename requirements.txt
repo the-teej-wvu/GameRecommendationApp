@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+pyodbc
+email-validator
+python-dotenv
+azure-identity

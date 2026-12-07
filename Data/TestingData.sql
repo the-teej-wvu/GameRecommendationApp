@@ -35,3 +35,33 @@ INNER JOIN Platform
     ON GamePlatform.PlatformID = Platform.PlatformID
 WHERE Platform.PlatName = 'PC'
 ORDER BY Game.Title;
+
+
+SELECT
+    USER_NAME(role_principal_id) AS RoleName,
+    USER_NAME(member_principal_id) AS MemberName
+FROM sys.database_role_members
+WHERE member_principal_id =
+    USER_ID('MIST353-SQL-Users');
+
+
+
+
+    SELECT
+    c.column_id,
+    c.name AS column_name,
+    TYPE_NAME(c.user_type_id) AS data_type,
+    c.is_nullable,
+    c.is_identity,
+    dc.definition AS default_value
+FROM sys.columns AS c
+LEFT JOIN sys.default_constraints AS dc
+    ON dc.object_id = c.default_object_id
+WHERE c.object_id = OBJECT_ID(N'dbo.UserGame')
+ORDER BY c.column_id;
+
+
+SELECT COLUMN_NAME, DATA_TYPE, IS_NULLABLE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'UserGame'
+ORDER BY ORDINAL_POSITION;

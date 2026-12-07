@@ -19,7 +19,7 @@ GO
 -- 2. CREATE tables
 -- ============================================================
 CREATE TABLE Users (
-    UserID      INT           NOT NULL PRIMARY KEY,
+    UserID      INT           IDENTITY(1,1) NOT NULL PRIMARY KEY,
     Username    VARCHAR(50)   NOT NULL,
     Email       VARCHAR(100)  NOT NULL,
     PW          VARCHAR(255)  NOT NULL,
@@ -88,7 +88,7 @@ GO
 CREATE TABLE UserGame (
     UserID       INT         NOT NULL,
     GameID       INT         NOT NULL,
-    OnlineStatus VARCHAR(20) NOT NULL,
+    Status       VARCHAR(20) NOT NULL,
     HoursPlayed  INT         NOT NULL DEFAULT 0,
     DateAdded    DATETIME2   NOT NULL DEFAULT SYSDATETIME(),
     LastPlayed   DATE,
@@ -103,11 +103,11 @@ CREATE TABLE UserGame (
 GO
 
 CREATE TABLE Recommendation (
-    RecommendationID      INT          NOT NULL PRIMARY KEY,
+    RecommendationID      INT          IDENTITY(1,1) NOT NULL PRIMARY KEY,
     UserID                INT          NOT NULL,
     GameID                INT          NOT NULL,
     Score                 INT,
-    CommunityScore        INT,
+    CommunityScore        DECIMAL(5,2),
     Reason                VARCHAR(255),
     GeneratedAt           DATETIME2    NOT NULL DEFAULT SYSDATETIME(),
     AcceptRecommendation  BIT          NOT NULL DEFAULT 0,
