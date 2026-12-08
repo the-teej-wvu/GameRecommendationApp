@@ -11,10 +11,12 @@ import hmac
 import json
 import os
 import time
+from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr, Field
 
 from API.add_developer import add_developer as add_developer_record
@@ -116,6 +118,10 @@ app = FastAPI(title="Game Recommendation API", version="1.0.0")
 app.add_middleware(CORSMiddleware,
     allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:3000").split(","),
     allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+
+# Azure builds the Vite app into UI/dist; serving it here keeps the UI and API
+# on one origin, so production requests need no separate API URL or CORS rule.
+UI_DIST = Path(__file__).resolve().parent.parent / "UI" / "dist"
 
 
 class RegisterBody(BaseModel):
@@ -304,3 +310,7 @@ def link_game_genre(game_id: int, body: LinkBody, _: dict[str, Any] = Depends(re
 def refresh_all(_: dict[str, Any] = Depends(require_admin)) -> dict[str, str]:
     refresh_all_recommendations()
     return {"message": "All recommendations refreshed"}
+
+
+if UI_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=UI_DIST, html=True), name="ui")

@@ -65,3 +65,17 @@ SELECT COLUMN_NAME, DATA_TYPE, IS_NULLABLE
 FROM INFORMATION_SCHEMA.COLUMNS
 WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'UserGame'
 ORDER BY ORDINAL_POSITION;
+
+SELECT DB_NAME() AS current_database;
+SELECT name FROM sys.schemas WHERE name = N'dbo';
+SELECT name, type_desc
+FROM sys.database_principals
+WHERE name = N'mist353-webapp-Group4';
+
+
+GRANT EXECUTE ON SCHEMA::dbo TO [mist353-webapp-Group4];
+
+SELECT DB_NAME() AS current_database;
+
+CREATE USER [mist353-webapp-Group4] FROM EXTERNAL PROVIDER;
+GRANT EXECUTE ON SCHEMA::dbo TO [mist353-webapp-Group4];

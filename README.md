@@ -88,6 +88,19 @@ Each member does the following on their own computer after cloning the repositor
 
    The frontend defaults to `http://localhost:8000` for the API. Set `VITE_API_URL` if your API runs at a different address.
 
+### Deploy the combined app to Azure App Service
+
+The GitHub Actions workflow in `.github/workflows/azure-webapp.yml` builds the Vite client and deploys it with the FastAPI app. Create a **Linux Web App** with the Python 3.13 runtime, then configure these settings in **Settings → Environment variables**:
+
+- `SCM_DO_BUILD_DURING_DEPLOYMENT=true` so App Service installs the root `requirements.txt` during ZIP deployment.
+- `DB_SERVER`, `DB_NAME`, `DB_AUTH_MODE=entra`, `DB_ENCRYPT=yes`, and `DB_TRUST_SERVER_CERTIFICATE=no` using the same values as `API/.env.example`.
+- `APP_SECRET` set to a newly generated private value (do not use the example value).
+- Set the Web App's **Startup Command** to `bash startup.sh`.
+
+Enable the Web App's system-assigned managed identity, then have the database administrator create/grant that identity an Entra database user with the app's required procedure permissions. The API uses `DefaultAzureCredential`, which uses the managed identity in App Service. The Linux App Service image includes the ODBC driver used by the database connector.
+
+In the GitHub repository, add Actions secrets named `AZURE_WEBAPP_NAME` and `AZURE_WEBAPP_PUBLISH_PROFILE`. Download the publish profile from the Web App's Overview page. Push to `main` or manually run **Build and deploy to Azure Web App** from the Actions tab. The workflow builds the UI into `UI/dist`; FastAPI serves it at the app root and handles API requests on the same origin.
+
 The SQL server must support Microsoft Entra authentication (for example, Azure SQL Database, Azure SQL Managed Instance, or an appropriately configured SQL Server). For Azure SQL Entra user setup, see [Microsoft's configuration guide](https://learn.microsoft.com/azure/azure-sql/database/authentication-aad-configure?view=azuresql).
 
 If registration or login returns HTTP 400, inspect the API terminal for the SQL Server error. The API requires the procedures in `Data/ProgrammingObjects.sql`; connect to the shared database and run that script to create or update them. It uses `CREATE OR ALTER PROCEDURE` and includes a guarded rename from the legacy `UserGame.OnlineStatus` column to `Status`, preserving its values; it does not reset users or catalog data. If the procedures exist but SQL reports an execute permission error, ask the database administrator to grant the group's Entra database principal permission to execute the procedures.
